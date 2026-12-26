@@ -7,10 +7,20 @@ Two enterprise FDE GPU serving benchmarks on Modal L40S (`$1.99/hr`):
 
 ## Quickstart
 
+Install [uv](https://docs.astral.sh/uv/) and use Python 3.11 or newer. The tests and report run locally. To run the benchmarks, install the [Modal CLI](https://modal.com/docs/guide), run `modal setup`, and use a workspace with L40S access. GPU runs incur charges.
+
 ```bash
-uv run --extra dev pytest -v
-PYTHONPATH=src modal-pick run modal_app.py --mode lmcache
-PYTHONPATH=src modal-pick run modal_app.py --mode ocr --workers 1
-PYTHONPATH=src modal-pick run modal_app.py --mode ocr --workers 4
-PYTHONPATH=src uv run python -m lmcache_ocr.report results/
+uv run --locked --extra dev pytest -v
+PYTHONPATH=src uv run --locked python -m lmcache_ocr.report results/
+
+# GPU benchmarks
+PYTHONPATH=src modal run modal_app.py --mode lmcache
+PYTHONPATH=src modal run modal_app.py --mode ocr --workers 1
+PYTHONPATH=src modal run modal_app.py --mode ocr --workers 4
 ```
+
+The tenant traces and OCR documents are generated from fixed inputs. No customer records or real session logs are included.
+
+## License
+
+[MIT](LICENSE)
