@@ -1,0 +1,20 @@
+[project]
+name = "lmcache-ocr-bench"
+version = "0.1.0"
+description = "FDE GPU serving benchmarks on Modal L40S: LMCache multi-tenant KV offload TTFT and parallel VLM batch OCR"
+requires-python = ">=3.11"
+dependencies = [
+    "pillow>=10.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+modal = [
+    "modal>=0.73",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

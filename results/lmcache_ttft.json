@@ -1,0 +1,265 @@
+{
+  "arms": [
+    {
+      "arm": "cold_no_prefix",
+      "model": "Qwen/Qwen2.5-7B-Instruct",
+      "gpu": "L40S",
+      "num_tenants": 6,
+      "elapsed_s": 114.6,
+      "gpu_cost_usd": 0.0633,
+      "turns": [
+        {
+          "turn_id": "t0_cold",
+          "tenant_id": "tenant_00",
+          "phase": "cold",
+          "prompt_tokens": 11060,
+          "ttft_ms": 908.5
+        },
+        {
+          "turn_id": "t0_hot_1",
+          "tenant_id": "tenant_00",
+          "phase": "hot",
+          "prompt_tokens": 11058,
+          "ttft_ms": 899.8
+        },
+        {
+          "turn_id": "t0_hot_2",
+          "tenant_id": "tenant_00",
+          "phase": "hot",
+          "prompt_tokens": 11057,
+          "ttft_ms": 903.2
+        },
+        {
+          "turn_id": "t1_evict",
+          "tenant_id": "tenant_01",
+          "phase": "evict_fill",
+          "prompt_tokens": 11225,
+          "ttft_ms": 925.1
+        },
+        {
+          "turn_id": "t2_evict",
+          "tenant_id": "tenant_02",
+          "phase": "evict_fill",
+          "prompt_tokens": 11226,
+          "ttft_ms": 921.1
+        },
+        {
+          "turn_id": "t3_evict",
+          "tenant_id": "tenant_03",
+          "phase": "evict_fill",
+          "prompt_tokens": 11227,
+          "ttft_ms": 922.4
+        },
+        {
+          "turn_id": "t4_evict",
+          "tenant_id": "tenant_04",
+          "phase": "evict_fill",
+          "prompt_tokens": 11063,
+          "ttft_ms": 906.3
+        },
+        {
+          "turn_id": "t5_evict",
+          "tenant_id": "tenant_05",
+          "phase": "evict_fill",
+          "prompt_tokens": 11229,
+          "ttft_ms": 931.4
+        },
+        {
+          "turn_id": "t0_return_1",
+          "tenant_id": "tenant_00",
+          "phase": "return_after_evict",
+          "prompt_tokens": 11060,
+          "ttft_ms": 916.9
+        },
+        {
+          "turn_id": "t0_return_2",
+          "tenant_id": "tenant_00",
+          "phase": "return_after_evict",
+          "prompt_tokens": 11058,
+          "ttft_ms": 915.0
+        },
+        {
+          "turn_id": "t1_return_1",
+          "tenant_id": "tenant_01",
+          "phase": "return_after_evict",
+          "prompt_tokens": 11225,
+          "ttft_ms": 946.2
+        }
+      ]
+    },
+    {
+      "arm": "vllm_gpu_prefix",
+      "model": "Qwen/Qwen2.5-7B-Instruct",
+      "gpu": "L40S",
+      "num_tenants": 6,
+      "elapsed_s": 20.9,
+      "gpu_cost_usd": 0.0116,
+      "turns": [
+        {
+          "turn_id": "t0_cold",
+          "tenant_id": "tenant_00",
+          "phase": "cold",
+          "prompt_tokens": 11060,
+          "ttft_ms": 922.3
+        },
+        {
+          "turn_id": "t0_hot_1",
+          "tenant_id": "tenant_00",
+          "phase": "hot",
+          "prompt_tokens": 11058,
+          "ttft_ms": 69.6
+        },
+        {
+          "turn_id": "t0_hot_2",
+          "tenant_id": "tenant_00",
+          "phase": "hot",
+          "prompt_tokens": 11057,
+          "ttft_ms": 55.7
+        },
+        {
+          "turn_id": "t1_evict",
+          "tenant_id": "tenant_01",
+          "phase": "evict_fill",
+          "prompt_tokens": 11225,
+          "ttft_ms": 927.7
+        },
+        {
+          "turn_id": "t2_evict",
+          "tenant_id": "tenant_02",
+          "phase": "evict_fill",
+          "prompt_tokens": 11226,
+          "ttft_ms": 943.4
+        },
+        {
+          "turn_id": "t3_evict",
+          "tenant_id": "tenant_03",
+          "phase": "evict_fill",
+          "prompt_tokens": 11227,
+          "ttft_ms": 942.4
+        },
+        {
+          "turn_id": "t4_evict",
+          "tenant_id": "tenant_04",
+          "phase": "evict_fill",
+          "prompt_tokens": 11063,
+          "ttft_ms": 920.6
+        },
+        {
+          "turn_id": "t5_evict",
+          "tenant_id": "tenant_05",
+          "phase": "evict_fill",
+          "prompt_tokens": 11229,
+          "ttft_ms": 959.8
+        },
+        {
+          "turn_id": "t0_return_1",
+          "tenant_id": "tenant_00",
+          "phase": "return_after_evict",
+          "prompt_tokens": 11060,
+          "ttft_ms": 786.8
+        },
+        {
+          "turn_id": "t0_return_2",
+          "tenant_id": "tenant_00",
+          "phase": "return_after_evict",
+          "prompt_tokens": 11058,
+          "ttft_ms": 59.7
+        },
+        {
+          "turn_id": "t1_return_1",
+          "tenant_id": "tenant_01",
+          "phase": "return_after_evict",
+          "prompt_tokens": 11225,
+          "ttft_ms": 785.2
+        }
+      ]
+    },
+    {
+      "arm": "vllm_cpu_offload",
+      "model": "Qwen/Qwen2.5-7B-Instruct",
+      "gpu": "L40S",
+      "num_tenants": 6,
+      "elapsed_s": 30.6,
+      "gpu_cost_usd": 0.0169,
+      "turns": [
+        {
+          "turn_id": "t0_cold",
+          "tenant_id": "tenant_00",
+          "phase": "cold",
+          "prompt_tokens": 11060,
+          "ttft_ms": 931.3
+        },
+        {
+          "turn_id": "t0_hot_1",
+          "tenant_id": "tenant_00",
+          "phase": "hot",
+          "prompt_tokens": 11058,
+          "ttft_ms": 72.5
+        },
+        {
+          "turn_id": "t0_hot_2",
+          "tenant_id": "tenant_00",
+          "phase": "hot",
+          "prompt_tokens": 11057,
+          "ttft_ms": 56.1
+        },
+        {
+          "turn_id": "t1_evict",
+          "tenant_id": "tenant_01",
+          "phase": "evict_fill",
+          "prompt_tokens": 11225,
+          "ttft_ms": 940.5
+        },
+        {
+          "turn_id": "t2_evict",
+          "tenant_id": "tenant_02",
+          "phase": "evict_fill",
+          "prompt_tokens": 11226,
+          "ttft_ms": 939.8
+        },
+        {
+          "turn_id": "t3_evict",
+          "tenant_id": "tenant_03",
+          "phase": "evict_fill",
+          "prompt_tokens": 11227,
+          "ttft_ms": 945.5
+        },
+        {
+          "turn_id": "t4_evict",
+          "tenant_id": "tenant_04",
+          "phase": "evict_fill",
+          "prompt_tokens": 11063,
+          "ttft_ms": 925.3
+        },
+        {
+          "turn_id": "t5_evict",
+          "tenant_id": "tenant_05",
+          "phase": "evict_fill",
+          "prompt_tokens": 11229,
+          "ttft_ms": 952.9
+        },
+        {
+          "turn_id": "t0_return_1",
+          "tenant_id": "tenant_00",
+          "phase": "return_after_evict",
+          "prompt_tokens": 11060,
+          "ttft_ms": 98.5
+        },
+        {
+          "turn_id": "t0_return_2",
+          "tenant_id": "tenant_00",
+          "phase": "return_after_evict",
+          "prompt_tokens": 11058,
+          "ttft_ms": 55.0
+        },
+        {
+          "turn_id": "t1_return_1",
+          "tenant_id": "tenant_01",
+          "phase": "return_after_evict",
+          "prompt_tokens": 11225,
+          "ttft_ms": 86.7
+        }
+      ]
+    }
+  ]
+}
