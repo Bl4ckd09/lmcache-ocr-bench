@@ -1,0 +1,18 @@
+[
+  {
+    "probe": "ocr.py",
+    "files": [
+      "src/lmcache_ocr/metrics.py"
+    ],
+    "expected": {
+      "matching": true,
+      "swapped_rejected": true
+    },
+    "advisory": [],
+    "debt": {
+      "swapped_rejected": false
+    },
+    "control": "matching",
+    "rejected": false
+  }
+]
