@@ -9,7 +9,7 @@ from dataclasses import dataclass
 class AgentTurn:
     turn_id: str
     tenant_id: str
-    phase: str  # "cold" | "hot" | "evict_fill" | "return_after_evict"
+    phase: str  # "cold" | "hot" | "evict_fill" | "return_after_evict" | "verify"
     prompt: str
     approx_tokens: int
 
@@ -99,3 +99,17 @@ def build_multitenant_workload(
         ]
     )
     return turns
+
+
+def build_verify_turn(target_words: int = 6000) -> AgentTurn:
+    """Untimed tenant-2 check after eviction. Not part of the timed workload."""
+    prompt = _build_tenant_prefix(2, target_words=target_words) + (
+        "User: What is the sla_hours for Record T02-ACC-0012?\nAssistant:"
+    )
+    return AgentTurn(
+        "t2_verify",
+        "tenant_02",
+        "verify",
+        prompt,
+        int(len(prompt.split()) * 1.35),
+    )

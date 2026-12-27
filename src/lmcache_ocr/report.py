@@ -14,21 +14,77 @@ GPT4O_VISION_USD_PER_1K_PAGES = 4.00  # ~1k input vision tokens + 400 output tok
 def render_report(results_dir: Path) -> str:
     lines: list[str] = []
 
-    lmcache_path = results_dir / "lmcache_ttft.json"
+    v2_path = results_dir / "lmcache_ttft_v2.json"
+    v1_path = results_dir / "lmcache_ttft.json"
+    is_v2 = v2_path.exists()
+    lmcache_path = v2_path if is_v2 else v1_path
     if lmcache_path.exists():
         data = json.loads(lmcache_path.read_text())
         lines.append("## Track A: Multi-tenant Agent KV Offload (vLLM + LMCache)")
         lines.append("")
-        lines.append("| Arm | Cold TTFT ms | Hot TTFT ms | Post-evict Return ms | GPU $ |")
-        lines.append("|---|---:|---:|---:|---:|")
-        for arm in data.get("arms", []):
+        lines.append(
+            "| Arm | Cold TTFT ms | Hot TTFT ms | Post-evict Return ms | Return cached tokens | GPU $ |"
+        )
+        lines.append("|---|---:|---:|---:|---:|---:|")
+        arms = data.get("arms", [])
+        for arm in arms:
             turns = arm["turns"]
             cold = percentile([t["ttft_ms"] for t in turns if t["phase"] == "cold"], 0.5)
             hot = percentile([t["ttft_ms"] for t in turns if t["phase"] == "hot"], 0.5)
-            ret = percentile([t["ttft_ms"] for t in turns if t["phase"] == "return_after_evict"], 0.5)
+            if is_v2:
+                seen: set[str] = set()
+                ret_turns = []
+                for t in turns:
+                    if t["phase"] != "return_after_evict" or t["tenant_id"] in seen:
+                        continue
+                    seen.add(t["tenant_id"])
+                    ret_turns.append(t)
+            else:
+                ret_turns = [t for t in turns if t["phase"] == "return_after_evict"]
+            ret = percentile([t["ttft_ms"] for t in ret_turns], 0.5)
+            if ret_turns and all("cached_tokens" in t for t in ret_turns):
+                cached = f"{percentile([t['cached_tokens'] for t in ret_turns], 0.5):.0f}"
+            else:
+                cached = "-"
             lines.append(
-                f"| {arm['arm']} | {cold:.0f} | {hot:.0f} | {ret:.0f} | ${arm['gpu_cost_usd']:.3f} |"
+                f"| {arm['arm']} | {cold:.0f} | {hot:.0f} | {ret:.0f} | {cached} | ${arm['gpu_cost_usd']:.3f} |"
             )
+        if is_v2:
+            cold_arm = next((a for a in arms if a["arm"] == "cold_no_prefix"), None)
+            if cold_arm is not None:
+                cold_ids = {t["turn_id"]: t.get("output_token_ids") for t in cold_arm["turns"]}
+                mismatched = [
+                    arm["arm"]
+                    for arm in arms
+                    if arm["arm"] != "cold_no_prefix"
+                    and any(
+                        t.get("output_token_ids") != cold_ids.get(t["turn_id"])
+                        for t in arm["turns"]
+                    )
+                ]
+                if mismatched:
+                    lines.append(
+                        "Output token mismatch vs cold_no_prefix: " + ", ".join(mismatched)
+                    )
+            gpu_prefix = next((a for a in arms if a.get("arm") == "vllm_gpu_prefix"), None)
+            if gpu_prefix is not None:
+                seen_gpu: set[str] = set()
+                for t in gpu_prefix.get("turns") or []:
+                    if t.get("phase") != "return_after_evict":
+                        continue
+                    tenant_id = t.get("tenant_id")
+                    if tenant_id in seen_gpu:
+                        continue
+                    seen_gpu.add(tenant_id)
+                    cached = t.get("cached_tokens")
+                    prompt = t.get("prompt_tokens")
+                    if cached is None or prompt is None:
+                        continue
+                    if cached > prompt * 0.5:
+                        lines.append(
+                            "INVALID: tenants were not evicted from the GPU cache, so return times do not measure offload."
+                        )
+                        break
         lines.append("")
 
     ocr_files = sorted(results_dir.glob("ocr_*.json"))

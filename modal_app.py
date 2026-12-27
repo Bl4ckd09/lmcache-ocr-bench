@@ -23,12 +23,15 @@ hf_cache = modal.Volume.from_name("lmcache-ocr-hf-cache", create_if_missing=True
 L40S_RATE_PER_HR = 1.99
 LLM_MODEL = "Qwen/Qwen2.5-7B-Instruct"
 OCR_MODEL = "Qwen/Qwen2.5-VL-3B-Instruct"
+# Qwen2.5-7B bf16 KV: 28 layers x 2 x 4 KV heads x 128 x 2 bytes = 57,344 B/token
+GPU_KV_CACHE_TOKENS = 58144
+KV_BYTES_PER_TOKEN = 57344
 
 lmcache_image = (
     modal.Image.from_registry("nvidia/cuda:12.8.0-devel-ubuntu22.04", add_python="3.11")
     .pip_install(
-        "vllm>=0.8.5",
-        "lmcache>=0.2.1",
+        "vllm==0.33.0",
+        "lmcache==0.5.9",
         "pillow>=10.0",
     )
     .add_local_python_source("lmcache_ocr")
@@ -57,9 +60,11 @@ ocr_image = (
 )
 def run_lmcache_arm(arm: str, num_tenants: int = 6, target_words: int = 1500) -> dict:
     """Benchmark TTFT across cold, hot, evict_fill, and return_after_evict turns on one L40S."""
+    from importlib.metadata import version
+
     from vllm import LLM, SamplingParams
     from vllm.config import KVTransferConfig
-    from lmcache_ocr.traces import build_multitenant_workload
+    from lmcache_ocr.traces import build_multitenant_workload, build_verify_turn
 
     t0_arm = time.perf_counter()
     turns = build_multitenant_workload(num_tenants=num_tenants, target_words=target_words)
@@ -68,7 +73,8 @@ def run_lmcache_arm(arm: str, num_tenants: int = 6, target_words: int = 1500) ->
         "model": LLM_MODEL,
         "dtype": "bfloat16",
         "max_model_len": 12288,
-        "gpu_memory_utilization": 0.42,  # Constrains GPU KV cache so 6x ~7.5k-tok tenants trigger HBM eviction
+        "gpu_memory_utilization": 0.42,
+        "kv_cache_memory_bytes": GPU_KV_CACHE_TOKENS * KV_BYTES_PER_TOKEN,
         "enforce_eager": True,
     }
 
@@ -86,10 +92,30 @@ def run_lmcache_arm(arm: str, num_tenants: int = 6, target_words: int = 1500) ->
                 "spec_name": "CPUOffloadingSpec",
             },
         )
+    elif arm == "lmcache_cpu_offload":
+        kwargs["enable_prefix_caching"] = True
+        kwargs["kv_transfer_config"] = KVTransferConfig(
+            kv_connector="LMCacheMPConnector",
+            kv_connector_module_path="lmcache.integration.vllm.lmcache_mp_connector",
+            kv_role="kv_both",
+            kv_connector_extra_config={
+                "lmcache.mp.host": "grpc://127.0.0.1",
+                "lmcache.mp.port": 6555,
+                "lmcache.mp.autostart": True,
+                "lmcache.mp.autostart.wait_timeout": 180,
+                "lmcache.mp.autostart.server_args": "--l1-size-gb 16 --eviction-policy LRU",
+            },
+        )
     else:
         raise ValueError(f"Unknown arm: {arm}")
 
     llm = LLM(**kwargs)
+    cache_config = llm.llm_engine.vllm_config.cache_config
+    gpu_kv_cache_tokens = (
+        None
+        if cache_config.num_gpu_blocks is None
+        else cache_config.num_gpu_blocks * cache_config.block_size
+    )
     # Warm up engine with a tiny prompt so CUDA kernels are initialized
     llm.generate(["Hello"], SamplingParams(temperature=0.0, max_tokens=1), use_tqdm=False)
 
@@ -107,8 +133,29 @@ def run_lmcache_arm(arm: str, num_tenants: int = 6, target_words: int = 1500) ->
                 "phase": turn.phase,
                 "prompt_tokens": prompt_toks,
                 "ttft_ms": round(ttft_ms, 1),
+                "cached_tokens": 0 if out.num_cached_tokens is None else out.num_cached_tokens,
+                "output_token_ids": list(out.outputs[0].token_ids),
             }
         )
+
+    verify = build_verify_turn(target_words=target_words)
+    verify_out = llm.generate(
+        [verify.prompt],
+        SamplingParams(temperature=0.0, max_tokens=24),
+        use_tqdm=False,
+    )[0]
+    turn_results.append(
+        {
+            "turn_id": verify.turn_id,
+            "tenant_id": verify.tenant_id,
+            "phase": verify.phase,
+            "prompt_tokens": len(verify_out.prompt_token_ids),
+            "ttft_ms": None,
+            "cached_tokens": 0 if verify_out.num_cached_tokens is None else verify_out.num_cached_tokens,
+            "output_token_ids": list(verify_out.outputs[0].token_ids),
+            "output_text": verify_out.outputs[0].text,
+        }
+    )
 
     elapsed_s = time.perf_counter() - t0_arm
     gpu_cost = round((elapsed_s / 3600.0) * L40S_RATE_PER_HR, 4)
@@ -120,6 +167,12 @@ def run_lmcache_arm(arm: str, num_tenants: int = 6, target_words: int = 1500) ->
         "num_tenants": num_tenants,
         "elapsed_s": round(elapsed_s, 1),
         "gpu_cost_usd": gpu_cost,
+        "gpu_kv_cache_tokens": gpu_kv_cache_tokens,
+        "versions": {
+            "vllm": version("vllm"),
+            "lmcache": version("lmcache"),
+            "torch": version("torch"),
+        },
         "turns": turn_results,
     }
 
@@ -203,20 +256,37 @@ def run_ocr_shard(shard_indices: list[int], total_pages: int = 32, model_id: str
     }
 
 
+_TRACK_A_ARMS = (
+    "cold_no_prefix",
+    "vllm_gpu_prefix",
+    "vllm_cpu_offload",
+    "lmcache_cpu_offload",
+)
+
+
 @app.local_entrypoint()
-def main(mode: str = "lmcache", workers: int = 4, pages: int = 32):
+def main(
+    mode: str = "lmcache",
+    workers: int = 4,
+    pages: int = 32,
+    arms: str = ",".join(_TRACK_A_ARMS),
+):
     out_dir = Path("results")
     out_dir.mkdir(exist_ok=True)
 
     if mode == "lmcache":
-        arms = []
-        for arm_name in ("cold_no_prefix", "vllm_gpu_prefix", "vllm_cpu_offload"):
+        selected = [name.strip() for name in arms.split(",") if name.strip()]
+        unknown = [name for name in selected if name not in _TRACK_A_ARMS]
+        if unknown:
+            raise ValueError(f"Unknown arms: {', '.join(unknown)}")
+        results = []
+        path = out_dir / "lmcache_ttft_v2.json"
+        for arm_name in selected:
             print(f"Running Track A arm: {arm_name}...")
             res = run_lmcache_arm.remote(arm=arm_name)
-            arms.append(res)
+            results.append(res)
+            path.write_text(json.dumps({"arms": results}, indent=2))
             print(f"  done {arm_name} | elapsed={res['elapsed_s']}s | cost=${res['gpu_cost_usd']:.4f}")
-        path = out_dir / "lmcache_ttft.json"
-        path.write_text(json.dumps({"arms": arms}, indent=2))
         print(f"Saved {path}")
     elif mode == "ocr":
         indices = list(range(pages))
