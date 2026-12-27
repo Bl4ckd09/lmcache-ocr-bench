@@ -59,10 +59,41 @@ def word_f1(pred: str, ref: str) -> float:
 
 
 def key_field_recall(pred: str, key_fields: dict[str, str]) -> float:
+    """Fraction of labeled fields with one unambiguous, complete value."""
     if not key_fields:
         return 1.0
-    low = normalize_text(pred)
-    hits = sum(1 for v in key_fields.values() if normalize_text(v) in low)
+    references = ("invoice", "invoice number", "master services agreement",
+                  "incident postmortem", "reporting quarter", "ref", "doc ref")
+    aliases = {
+        "doc_ref": references, "ref": references,
+        "account": ("account", "customer", "affected customer", "business unit"),
+        "total": ("total", "total due", "total due usd", "total usd"),
+        "sla": ("sla", "uptime sla commitment"),
+        "margin": ("margin", "gross margin"),
+        "duration": ("duration", "total duration minutes"),
+    }
+    text = "\n".join(normalize_text(line) for line in pred.replace("*", "").replace("`", "").splitlines())
+    hits = 0
+    for key, value in key_fields.items():
+        names = aliases.get(key, (key.replace("_", " "),))
+        labels = "|".join(re.escape(name) for name in sorted(names, key=len, reverse=True))
+        label = rf"(?<![\w-])(?:{labels})"
+        starts = list(re.finditer(label + r"(?:\s*[:|=]\s*|\s+)", text))
+        if key == "account":
+            # Ignore prose such as "all customer payloads".
+            starts = [m for m in starts if re.search(r"[:|=]", m.group())
+                      or not text[:m.start()].split("\n")[-1].strip()]
+        target = normalize_text(value)
+        boundary = r"(?![\w%/-]|[.,]\d)"
+        if key == "account":
+            # Business units can have a parenthesized region. A further
+            # company name token is part of the value, not a match.
+            boundary = r"(?=$|\n| *(?:[|(]|(?:region|tax|total|customer|account)\s*[:=]))"
+        if target and starts and all(
+            re.match(re.escape(target) + boundary, text[m.end():])
+            for m in starts
+        ):
+            hits += 1
     return hits / len(key_fields)
 
 

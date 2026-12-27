@@ -1,6 +1,8 @@
 # lmcache-ocr-bench
 
-Two enterprise FDE GPU serving benchmarks run on Modal L40S (`$1.99/hr`, $0.22 total GPU spend). Full methodology and takeaways live in [RESULTS.md](RESULTS.md).
+> Updated 27 December 2026. Track B was rerun with a scorer that requires each key field's label and value together. The first scorer accepted a value anywhere on the page. Both give 93.7% on the new transcriptions.
+
+Two enterprise FDE GPU serving benchmarks run on Modal L40S (`$1.99/hr`, $0.32 total GPU spend). Full methodology and takeaways live in [RESULTS.md](RESULTS.md).
 
 ## Key Results
 
@@ -19,10 +21,12 @@ Two enterprise FDE GPU serving benchmarks run on Modal L40S (`$1.99/hr`, $0.22 t
 
 | Run | Workers | Pages | Wall s | Pages/s | $/1k pages | CER | Word F1 | Key-Field % |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `ocr_1w` | 1 | 32 | 131.9 | 0.24 | $2.13 | 0.084 | 0.916 | 93.7% |
-| `ocr_4w` | 4 | 32 | **74.3** | **0.43** | **$1.86** | 0.084 | 0.916 | 93.7% |
+| `ocr_labeled_v2_1w` | 1 | 32 | 86.6 | 0.37 | $1.36 | 0.084 | 0.916 | 93.7% |
+| `ocr_labeled_v2_4w` | 4 | 32 | **37.0** | **0.86** | $1.72 | 0.084 | 0.916 | 93.7% |
 
-4x parallel Modal L40S `.map()` workers cut wall time 1.8x and ran ~2.15x cheaper than a ~$4.00/1k-page frontier Vision API with zero failed jobs.
+Four workers cut wall time 2.3x, from 86.6 to 37.0 seconds, and cost 26% more per page because each worker loads the model. In the first run, four workers were cheaper than one ($1.86 vs $2.13), so container startup and model loading move these costs from run to run. No other OCR service was measured.
+
+All six missed fields come from three of the eight financial pages. On those pages the model transcribed the metrics table and skipped the heading, business unit and quarter. Every field on the invoices, contracts and postmortems was correct.
 
 ## Quickstart
 

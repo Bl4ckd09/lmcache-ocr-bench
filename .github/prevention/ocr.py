@@ -41,7 +41,8 @@ def extract(path, names, owner=None, **bindings):
 def ocr():
     recall = extract('src/lmcache_ocr/metrics.py', 'normalize_text key_field_recall').key_field_recall
     fields = {'total':'100.00', 'tax':'12.00'}
-    return dict(matching=recall('total 100.00 tax '+('0' if mutant else '12.00'), fields) == 1,
+    return dict(conflict_rejected=recall('total: 100.00 tax: 12.00 total 300.00', fields) == .5,
+                matching=recall('total 100.00 tax '+('0' if mutant else '12.00'), fields) == 1,
                 swapped_rejected=recall('total 12.00 tax 100.00', fields) < 1)
 
 
