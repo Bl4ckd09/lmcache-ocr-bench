@@ -73,4 +73,38 @@ def test_report_renders_both_tracks(tmp_path: Path):
         )
     )
     md = render_report(tmp_path)
-    assert "vllm_lmcache_cpu" in md and "ocr_4w" in md
+    assert "vllm_lmcache_cpu" in md and "ocr_4w" in md and "legacy" in md
+
+
+def test_field_recall_binds_labels_and_complete_values():
+    fields = {"total": "100.00", "tax": "12.00"}
+    assert key_field_recall("total 12.00 tax 100.00", fields) == 0
+    assert key_field_recall("subtotal 100.00 tax 12.000", fields) == 0
+    assert key_field_recall("TOTAL DUE USD: 100.00 | Tax: 12.00", fields) == 1
+    assert key_field_recall("Total: 100.00 Tax: 4.00", fields) == 0.5
+    assert key_field_recall("duration 123", {"duration": "12"}) == 0
+    assert key_field_recall("tax 12.00 tax 100.00", fields) == 0
+    assert key_field_recall("100.00 12.00", fields) == 0
+    assert key_field_recall("Total: 100.00 Tax: 12.00 Total 300.00", fields) == 0.5
+    assert key_field_recall("Account: Acme Corp", {"account": "Acme"}) == 0
+
+
+def test_key_field_recall_markdown_emphasis_on_corpus():
+    styles = (
+        lambda lab, val: f"**{lab}:** {val}",
+        lambda lab, val: f"**{lab}**: {val}",
+        lambda lab, val: f"{lab}: **{val}**",
+    )
+    for page in build_doc_corpus(32):
+        gt, fields = page.ground_truth_text, page.key_fields
+        assert key_field_recall(gt, fields) == 1.0
+        for style in styles:
+            pred = "\n".join(
+                style(*line.split(": ", 1)) if ": " in line else line
+                for line in gt.splitlines()
+            )
+            assert key_field_recall(pred, fields) == 1.0
+    assert key_field_recall(
+        "**Total:** 12.00 **Tax:** 100.00",
+        {"total": "100.00", "tax": "12.00"},
+    ) == 0

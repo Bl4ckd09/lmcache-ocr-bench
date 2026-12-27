@@ -187,7 +187,7 @@ def run_ocr_shard(shard_indices: list[int], total_pages: int = 32, model_id: str
                 "cer": round(char_error_rate(pred, gt), 4),
                 "word_f1": round(word_f1(pred, gt), 4),
                 "key_field_recall": round(key_field_recall(pred, kf), 4),
-                "pred_preview": pred[:180],
+                "pred": pred,
             }
         )
 
@@ -229,6 +229,7 @@ def main(mode: str = "lmcache", workers: int = 4, pages: int = 32):
         total_gpu_cost = round(sum(sr["gpu_cost_usd"] for sr in shard_results), 4)
         out = {
             "workers": len(shards),
+            "field_metric": "labeled_v2",
             "model": OCR_MODEL,
             "gpu": "L40S",
             "wall_s": round(wall_s, 1),
@@ -236,7 +237,7 @@ def main(mode: str = "lmcache", workers: int = 4, pages: int = 32):
             "shards": [{k: v for k, v in sr.items() if k != "pages"} for sr in shard_results],
             "pages": all_pages,
         }
-        path = out_dir / f"ocr_{len(shards)}w.json"
+        path = out_dir / f"ocr_labeled_v2_{len(shards)}w.json"
         path.write_text(json.dumps(out, indent=2))
         print(f"Saved {path} | workers={len(shards)} | wall={wall_s:.1f}s | cost=${total_gpu_cost:.4f}")
     else:

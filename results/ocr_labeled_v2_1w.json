@@ -1,0 +1,306 @@
+{
+  "workers": 1,
+  "field_metric": "labeled_v2",
+  "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+  "gpu": "L40S",
+  "wall_s": 86.6,
+  "gpu_cost_usd": 0.0435,
+  "shards": [
+    {
+      "load_s": 6.8,
+      "infer_s": 72.0,
+      "total_s": 78.8,
+      "gpu_cost_usd": 0.0435
+    }
+  ],
+  "pages": [
+    {
+      "doc_id": "doc_001_invoice",
+      "doc_type": "invoice",
+      "latency_ms": 3726.5,
+      "cer": 0.0791,
+      "word_f1": 0.9273,
+      "key_field_recall": 1.0,
+      "pred": "INVOICE INV-2026-1001\n\nAccount: Helios Health\nRegion: EMEA-West\nBilling Period: 2026-11-01 to 2026-11-30\nPayment Terms: Net 30\n\n| ITEM | QTY | UNIT USD | SUBTOTAL USD |\n|------|-----|---------|--------------|\n| Enterprise Seats | 24 | 45 | 1080 |\n| Dedicated GPU Workers | 2 | 250 | 500 |\n\nTOTAL DUE USD: $1,580.00\nWire Routing: 021000021 Status: UNPAID"
+    },
+    {
+      "doc_id": "doc_002_contract",
+      "doc_type": "contract",
+      "latency_ms": 2334.1,
+      "cer": 0.0,
+      "word_f1": 1.0,
+      "key_field_recall": 1.0,
+      "pred": "MASTER SERVICES AGREEMENT MSA-2026-202\n\nCustomer: Cobalt FinTech\nPrimary Region: APAC-Tokyo\nAnnual Contract Value: $229,000.00\nUptime SLA Commitment: 99.95%\n\nClause 4.1 Data Residency: All customer payloads stay in region.\nClause 4.2 Retention: Logs purged automatically after 30 days.\nClause 7.1 Termination: 60 days written notice before renewal.\nClause 9.3 Liability Cap: 12 months of fees paid."
+    },
+    {
+      "doc_id": "doc_003_financial",
+      "doc_type": "financial",
+      "latency_ms": 1810.1,
+      "cer": 0.1423,
+      "word_f1": 0.8636,
+      "key_field_recall": 1.0,
+      "pred": "QUARTERLY SUMMARY Q4 2026 - Meridian Retail\n\nBusiness Unit: Meridian Retail (NA-East)\nReporting Quarter: Q4 2026\n\n| METRIC | VALUE |\n|--------|-------|\n| Recognized Revenue | $2203k |\n| Cloud & GPU COGS | $616k |\n| Gross Margin | 72.0% |\n| Net Dollar Retention | 111% |"
+    },
+    {
+      "doc_id": "doc_004_postmortem",
+      "doc_type": "postmortem",
+      "latency_ms": 1660.8,
+      "cer": 0.0,
+      "word_f1": 1.0,
+      "key_field_recall": 1.0,
+      "pred": "INCIDENT POSTMORTEM INC-3004\n\nAffected Customer: Apex Robotics\nCluster Region: EMEA-West\nTotal Duration Minutes: 40\nSeverity: SEV-2\n\nRoot Cause: KV cache eviction spike caused prefill queue buildup.\nMitigation: Enabled CPU KV offload and increased max-num-seqs.\nFollow-up: Add TTFT p95 alert at 1500 ms."
+    },
+    {
+      "doc_id": "doc_005_invoice",
+      "doc_type": "invoice",
+      "latency_ms": 2737.2,
+      "cer": 0.0776,
+      "word_f1": 0.9273,
+      "key_field_recall": 1.0,
+      "pred": "INVOICE INV-2026-1005\n\nAccount: Northstar Logistics\nRegion: APAC-Tokyo\nBilling Period: 2026-11-01 to 2026-11-30\nPayment Terms: Net 30\n\n| ITEM | QTY | UNIT USD | SUBTOTAL USD |\n|------|-----|---------|--------------|\n| Enterprise Seats | 27 | 45 | 1215 |\n| Dedicated GPU Workers | 3 | 250 | 750 |\n\nTOTAL DUE USD: $1,965.00\nWire Routing: 021000021 Status: UNPAID"
+    },
+    {
+      "doc_id": "doc_006_contract",
+      "doc_type": "contract",
+      "latency_ms": 2303.7,
+      "cer": 0.0,
+      "word_f1": 1.0,
+      "key_field_recall": 1.0,
+      "pred": "MASTER SERVICES AGREEMENT MSA-2026-206\n\nCustomer: Helios Health\nPrimary Region: NA-East\nAnnual Contract Value: $213,000.00\nUptime SLA Commitment: 99.99%\n\nClause 4.1 Data Residency: All customer payloads stay in region.\nClause 4.2 Retention: Logs purged automatically after 30 days.\nClause 7.1 Termination: 60 days written notice before renewal.\nClause 9.3 Liability Cap: 12 months of fees paid."
+    },
+    {
+      "doc_id": "doc_007_financial",
+      "doc_type": "financial",
+      "latency_ms": 1437.8,
+      "cer": 0.4569,
+      "word_f1": 0.5238,
+      "key_field_recall": 0.3333,
+      "pred": "Here is the text and table values transcribed from the provided image:\n\n| METRIC | VALUE |\n|--------|-------|\n| Recognized Revenue | $3433k |\n| Cloud & GPU COGS | $961k |\n| Gross Margin | 72.0% |\n| Net Dollar Retention | 115% |"
+    },
+    {
+      "doc_id": "doc_008_postmortem",
+      "doc_type": "postmortem",
+      "latency_ms": 1705.9,
+      "cer": 0.0,
+      "word_f1": 1.0,
+      "key_field_recall": 1.0,
+      "pred": "INCIDENT POSTMORTEM INC-3008\n\nAffected Customer: Meridian Retail\nCluster Region: APAC-Tokyo\nTotal Duration Minutes: 23\nSeverity: SEV-2\n\nRoot Cause: KV cache eviction spike caused prefill queue buildup.\nMitigation: Enabled CPU KV offload and increased max-num-seqs.\nFollow-up: Add TTFT p95 alert at 1500 ms."
+    },
+    {
+      "doc_id": "doc_009_invoice",
+      "doc_type": "invoice",
+      "latency_ms": 2684.0,
+      "cer": 0.0795,
+      "word_f1": 0.9273,
+      "key_field_recall": 1.0,
+      "pred": "INVOICE INV-2026-1009\n\nAccount: Apex Robotics\nRegion: NA-East\nBilling Period: 2026-11-01 to 2026-11-30\nPayment Terms: Net 30\n\n| ITEM | QTY | UNIT USD | SUBTOTAL USD |\n|------|-----|---------|--------------|\n| Enterprise Seats | 64 | 45 | 2880 |\n| Dedicated GPU Workers | 2 | 250 | 500 |\n\nTOTAL DUE USD: $3,380.00\nWire Routing: 021000021 Status: UNPAID"
+    },
+    {
+      "doc_id": "doc_010_contract",
+      "doc_type": "contract",
+      "latency_ms": 2434.1,
+      "cer": 0.0,
+      "word_f1": 1.0,
+      "key_field_recall": 1.0,
+      "pred": "MASTER SERVICES AGREEMENT MSA-2026-210\n\nCustomer: Northstar Logistics\nPrimary Region: EMEA-West\nAnnual Contract Value: $47,000.00\nUptime SLA Commitment: 99.90%\n\nClause 4.1 Data Residency: All customer payloads stay in region.\nClause 4.2 Retention: Logs purged automatically after 30 days.\nClause 7.1 Termination: 60 days written notice before renewal.\nClause 9.3 Liability Cap: 12 months of fees paid."
+    },
+    {
+      "doc_id": "doc_011_financial",
+      "doc_type": "financial",
+      "latency_ms": 1520.8,
+      "cer": 0.4586,
+      "word_f1": 0.5238,
+      "key_field_recall": 0.3333,
+      "pred": "Here is the text and table values transcribed from the provided image:\n\n| METRIC | VALUE |\n|--------|-------|\n| Recognized Revenue | $2095k |\n| Cloud & GPU COGS | $586k |\n| Gross Margin | 72.0% |\n| Net Dollar Retention | 119% |"
+    },
+    {
+      "doc_id": "doc_012_postmortem",
+      "doc_type": "postmortem",
+      "latency_ms": 1783.6,
+      "cer": 0.0,
+      "word_f1": 1.0,
+      "key_field_recall": 1.0,
+      "pred": "INCIDENT POSTMORTEM INC-3012\n\nAffected Customer: Cobalt FinTech\nCluster Region: NA-East\nTotal Duration Minutes: 41\nSeverity: SEV-2\n\nRoot Cause: KV cache eviction spike caused prefill queue buildup.\nMitigation: Enabled CPU KV offload and increased max-num-seqs.\nFollow-up: Add TTFT p95 alert at 1500 ms."
+    },
+    {
+      "doc_id": "doc_013_invoice",
+      "doc_type": "invoice",
+      "latency_ms": 2940.8,
+      "cer": 0.0782,
+      "word_f1": 0.9273,
+      "key_field_recall": 1.0,
+      "pred": "INVOICE INV-2026-1013\n\nAccount: Meridian Retail\nRegion: EMEA-West\nBilling Period: 2026-11-01 to 2026-11-30\nPayment Terms: Net 30\n\n| ITEM | QTY | UNIT USD | SUBTOTAL USD |\n|------|-----|---------|--------------|\n| Enterprise Seats | 74 | 45 | 3330 |\n| Dedicated GPU Workers | 11 | 250 | 2750 |\n\nTOTAL DUE USD: $6,080.00\nWire Routing: 021000021 Status: UNPAID"
+    },
+    {
+      "doc_id": "doc_014_contract",
+      "doc_type": "contract",
+      "latency_ms": 2442.2,
+      "cer": 0.0,
+      "word_f1": 1.0,
+      "key_field_recall": 1.0,
+      "pred": "MASTER SERVICES AGREEMENT MSA-2026-214\n\nCustomer: Apex Robotics\nPrimary Region: APAC-Tokyo\nAnnual Contract Value: $46,000.00\nUptime SLA Commitment: 99.99%\n\nClause 4.1 Data Residency: All customer payloads stay in region.\nClause 4.2 Retention: Logs purged automatically after 30 days.\nClause 7.1 Termination: 60 days written notice before renewal.\nClause 9.3 Liability Cap: 12 months of fees paid."
+    },
+    {
+      "doc_id": "doc_015_financial",
+      "doc_type": "financial",
+      "latency_ms": 1937.0,
+      "cer": 0.1382,
+      "word_f1": 0.8636,
+      "key_field_recall": 1.0,
+      "pred": "QUARTERLY SUMMARY Q4 2026 - Northstar Logistics\n\nBusiness Unit: Northstar Logistics (NA-East)\nReporting Quarter: Q4 2026\n\n| METRIC | VALUE |\n|--------|-------|\n| Recognized Revenue | $2014k |\n| Cloud & GPU COGS | $563k |\n| Gross Margin | 72.0% |\n| Net Dollar Retention | 108% |"
+    },
+    {
+      "doc_id": "doc_016_postmortem",
+      "doc_type": "postmortem",
+      "latency_ms": 1769.9,
+      "cer": 0.0,
+      "word_f1": 1.0,
+      "key_field_recall": 1.0,
+      "pred": "INCIDENT POSTMORTEM INC-3016\n\nAffected Customer: Helios Health\nCluster Region: EMEA-West\nTotal Duration Minutes: 95\nSeverity: SEV-2\n\nRoot Cause: KV cache eviction spike caused prefill queue buildup.\nMitigation: Enabled CPU KV offload and increased max-num-seqs.\nFollow-up: Add TTFT p95 alert at 1500 ms."
+    },
+    {
+      "doc_id": "doc_017_invoice",
+      "doc_type": "invoice",
+      "latency_ms": 2983.2,
+      "cer": 0.0784,
+      "word_f1": 0.9273,
+      "key_field_recall": 1.0,
+      "pred": "INVOICE INV-2026-1017\n\nAccount: Cobalt FinTech\nRegion: APAC-Tokyo\nBilling Period: 2026-11-01 to 2026-11-30\nPayment Terms: Net 30\n\n| ITEM | QTY | UNIT USD | SUBTOTAL USD |\n|------|-----|---------|--------------|\n| Enterprise Seats | 79 | 45 | 3555 |\n| Dedicated GPU Workers | 8 | 250 | 2000 |\n\nTOTAL DUE USD: $5,555.00\nWire Routing: 021000021 Status: UNPAID"
+    },
+    {
+      "doc_id": "doc_018_contract",
+      "doc_type": "contract",
+      "latency_ms": 2407.0,
+      "cer": 0.0,
+      "word_f1": 1.0,
+      "key_field_recall": 1.0,
+      "pred": "MASTER SERVICES AGREEMENT MSA-2026-218\n\nCustomer: Meridian Retail\nPrimary Region: NA-East\nAnnual Contract Value: $96,000.00\nUptime SLA Commitment: 99.95%\n\nClause 4.1 Data Residency: All customer payloads stay in region.\nClause 4.2 Retention: Logs purged automatically after 30 days.\nClause 7.1 Termination: 60 days written notice before renewal.\nClause 9.3 Liability Cap: 12 months of fees paid."
+    },
+    {
+      "doc_id": "doc_019_financial",
+      "doc_type": "financial",
+      "latency_ms": 1821.3,
+      "cer": 0.1429,
+      "word_f1": 0.8636,
+      "key_field_recall": 1.0,
+      "pred": "QUARTERLY SUMMARY Q4 2026 - Apex Robotics\n\nBusiness Unit: Apex Robotics (EMEA-West)\nReporting Quarter: Q4 2026\n\n| METRIC | VALUE |\n|--------|-------|\n| Recognized Revenue | $3613k |\n| Cloud & GPU COGS | $1011k |\n| Gross Margin | 72.0% |\n| Net Dollar Retention | 112% |"
+    },
+    {
+      "doc_id": "doc_020_postmortem",
+      "doc_type": "postmortem",
+      "latency_ms": 1699.5,
+      "cer": 0.0,
+      "word_f1": 1.0,
+      "key_field_recall": 1.0,
+      "pred": "INCIDENT POSTMORTEM INC-3020\n\nAffected Customer: Northstar Logistics\nCluster Region: APAC-Tokyo\nTotal Duration Minutes: 47\nSeverity: SEV-2\n\nRoot Cause: KV cache eviction spike caused prefill queue buildup.\nMitigation: Enabled CPU KV offload and increased max-num-seqs.\nFollow-up: Add TTFT p95 alert at 1500 ms."
+    },
+    {
+      "doc_id": "doc_021_invoice",
+      "doc_type": "invoice",
+      "latency_ms": 2786.8,
+      "cer": 0.0767,
+      "word_f1": 0.9273,
+      "key_field_recall": 1.0,
+      "pred": "INVOICE INV-2026-1021\n\nAccount: Helios Health\nRegion: NA-East\nBilling Period: 2026-11-01 to 2026-11-30\nPayment Terms: Net 30\n\n| ITEM | QTY | UNIT USD | SUBTOTAL USD |\n|------|-----|----------|--------------|\n| Enterprise Seats | 10 | 45 | 450 |\n| Dedicated GPU Workers | 4 | 250 | 1000 |\n\nTOTAL DUE USD: $1,450.00\nWire Routing: 021000021 Status: UNPAID"
+    },
+    {
+      "doc_id": "doc_022_contract",
+      "doc_type": "contract",
+      "latency_ms": 2330.7,
+      "cer": 0.0,
+      "word_f1": 1.0,
+      "key_field_recall": 1.0,
+      "pred": "MASTER SERVICES AGREEMENT MSA-2026-222\n\nCustomer: Cobalt FinTech\nPrimary Region: EMEA-West\nAnnual Contract Value: $218,000.00\nUptime SLA Commitment: 99.95%\n\nClause 4.1 Data Residency: All customer payloads stay in region.\nClause 4.2 Retention: Logs purged automatically after 30 days.\nClause 7.1 Termination: 60 days written notice before renewal.\nClause 9.3 Liability Cap: 12 months of fees paid."
+    },
+    {
+      "doc_id": "doc_023_financial",
+      "doc_type": "financial",
+      "latency_ms": 1981.9,
+      "cer": 0.1407,
+      "word_f1": 0.8636,
+      "key_field_recall": 1.0,
+      "pred": "QUARTERLY SUMMARY Q4 2026 - Meridian Retail\n\nBusiness Unit: Meridian Retail (APAC-Tokyo)\nReporting Quarter: Q4 2026\n\n| METRIC | VALUE |\n|--------|-------|\n| Recognized Revenue | $2593k |\n| Cloud & GPU COGS | $726k |\n| Gross Margin | 72.0% |\n| Net Dollar Retention | 116% |"
+    },
+    {
+      "doc_id": "doc_024_postmortem",
+      "doc_type": "postmortem",
+      "latency_ms": 1741.5,
+      "cer": 0.0,
+      "word_f1": 1.0,
+      "key_field_recall": 1.0,
+      "pred": "INCIDENT POSTMORTEM INC-3024\n\nAffected Customer: Apex Robotics\nCluster Region: NA-East\nTotal Duration Minutes: 47\nSeverity: SEV-2\n\nRoot Cause: KV cache eviction spike caused prefill queue buildup.\nMitigation: Enabled CPU KV offload and increased max-num-seqs.\nFollow-up: Add TTFT p95 alert at 1500 ms."
+    },
+    {
+      "doc_id": "doc_025_invoice",
+      "doc_type": "invoice",
+      "latency_ms": 2740.8,
+      "cer": 0.0776,
+      "word_f1": 0.9273,
+      "key_field_recall": 1.0,
+      "pred": "INVOICE INV-2026-1025\n\nAccount: Northstar Logistics\nRegion: EMEA-West\nBilling Period: 2026-11-01 to 2026-11-30\nPayment Terms: Net 30\n\n| ITEM | QTY | UNIT USD | SUBTOTAL USD |\n|------|-----|---------|--------------|\n| Enterprise Seats | 29 | 45 | 1305 |\n| Dedicated GPU Workers | 5 | 250 | 1250 |\n\nTOTAL DUE USD: $2,555.00\nWire Routing: 021000021 Status: UNPAID"
+    },
+    {
+      "doc_id": "doc_026_contract",
+      "doc_type": "contract",
+      "latency_ms": 2338.7,
+      "cer": 0.0,
+      "word_f1": 1.0,
+      "key_field_recall": 1.0,
+      "pred": "MASTER SERVICES AGREEMENT MSA-2026-226\n\nCustomer: Helios Health\nPrimary Region: APAC-Tokyo\nAnnual Contract Value: $235,000.00\nUptime SLA Commitment: 99.95%\n\nClause 4.1 Data Residency: All customer payloads stay in region.\nClause 4.2 Retention: Logs purged automatically after 30 days.\nClause 7.1 Termination: 60 days written notice before renewal.\nClause 9.3 Liability Cap: 12 months of fees paid."
+    },
+    {
+      "doc_id": "doc_027_financial",
+      "doc_type": "financial",
+      "latency_ms": 1854.2,
+      "cer": 0.1434,
+      "word_f1": 0.8636,
+      "key_field_recall": 1.0,
+      "pred": "QUARTERLY SUMMARY Q4 2026 - Cobalt FinTech\n\nBusiness Unit: Cobalt FinTech (NA-East)\nReporting Quarter: Q4 2026\n\n| METRIC | VALUE |\n|--------|-------|\n| Recognized Revenue | $1618k |\n| Cloud & GPU COGS | $453k |\n| Gross Margin | 72.0% |\n| Net Dollar Retention | 120% |"
+    },
+    {
+      "doc_id": "doc_028_postmortem",
+      "doc_type": "postmortem",
+      "latency_ms": 1671.3,
+      "cer": 0.0,
+      "word_f1": 1.0,
+      "key_field_recall": 1.0,
+      "pred": "INCIDENT POSTMORTEM INC-3028\n\nAffected Customer: Meridian Retail\nCluster Region: EMEA-West\nTotal Duration Minutes: 23\nSeverity: SEV-2\n\nRoot Cause: KV cache eviction spike caused prefill queue buildup.\nMitigation: Enabled CPU KV offload and increased max-num-seqs.\nFollow-up: Add TTFT p95 alert at 1500 ms."
+    },
+    {
+      "doc_id": "doc_029_invoice",
+      "doc_type": "invoice",
+      "latency_ms": 2741.2,
+      "cer": 0.0789,
+      "word_f1": 0.9273,
+      "key_field_recall": 1.0,
+      "pred": "INVOICE INV-2026-1029\n\nAccount: Apex Robotics\nRegion: APAC-Tokyo\nBilling Period: 2026-11-01 to 2026-11-30\nPayment Terms: Net 30\n\n| ITEM | QTY | UNIT USD | SUBTOTAL USD |\n|------|-----|---------|--------------|\n| Enterprise Seats | 58 | 45 | 2610 |\n| Dedicated GPU Workers | 3 | 250 | 750 |\n\nTOTAL DUE USD: $3,360.00\nWire Routing: 021000021 Status: UNPAID"
+    },
+    {
+      "doc_id": "doc_030_contract",
+      "doc_type": "contract",
+      "latency_ms": 2353.3,
+      "cer": 0.0,
+      "word_f1": 1.0,
+      "key_field_recall": 1.0,
+      "pred": "MASTER SERVICES AGREEMENT MSA-2026-230\n\nCustomer: Northstar Logistics\nPrimary Region: NA-East\nAnnual Contract Value: $131,000.00\nUptime SLA Commitment: 99.95%\n\nClause 4.1 Data Residency: All customer payloads stay in region.\nClause 4.2 Retention: Logs purged automatically after 30 days.\nClause 7.1 Termination: 60 days written notice before renewal.\nClause 9.3 Liability Cap: 12 months of fees paid."
+    },
+    {
+      "doc_id": "doc_031_financial",
+      "doc_type": "financial",
+      "latency_ms": 1438.0,
+      "cer": 0.4549,
+      "word_f1": 0.5238,
+      "key_field_recall": 0.3333,
+      "pred": "Here is the text and table values transcribed from the provided image:\n\n| METRIC | VALUE |\n|--------|-------|\n| Recognized Revenue | $3672k |\n| Cloud & GPU COGS | $1028k |\n| Gross Margin | 72.0% |\n| Net Dollar Retention | 109% |"
+    },
+    {
+      "doc_id": "doc_032_postmortem",
+      "doc_type": "postmortem",
+      "latency_ms": 1717.7,
+      "cer": 0.0,
+      "word_f1": 1.0,
+      "key_field_recall": 1.0,
+      "pred": "INCIDENT POSTMORTEM INC-3032\n\nAffected Customer: Cobalt FinTech\nCluster Region: APAC-Tokyo\nTotal Duration Minutes: 45\nSeverity: SEV-2\n\nRoot Cause: KV cache eviction spike caused prefill queue buildup.\nMitigation: Enabled CPU KV offload and increased max-num-seqs.\nFollow-up: Add TTFT p95 alert at 1500 ms."
+    }
+  ]
+}

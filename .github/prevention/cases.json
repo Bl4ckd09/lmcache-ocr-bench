@@ -6,12 +6,11 @@
     ],
     "expected": {
       "matching": true,
-      "swapped_rejected": true
+      "swapped_rejected": true,
+      "conflict_rejected": true
     },
     "advisory": [],
-    "debt": {
-      "swapped_rejected": false
-    },
+    "debt": {},
     "control": "matching",
     "rejected": false
   }

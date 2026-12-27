@@ -35,8 +35,8 @@ def render_report(results_dir: Path) -> str:
     if ocr_files:
         lines.append("## Track B: Parallel Batch OCR Fan-out (Modal L40S)")
         lines.append("")
-        lines.append("| Run | Workers | Pages | Wall s | Pages/s | $/1k pages | CER | Word F1 | Key-Field % |")
-        lines.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|")
+        lines.append("| Run | Field metric | Workers | Pages | Wall s | Pages/s | $/1k pages | CER | Word F1 | Key-Field % |")
+        lines.append("|---|---|---:|---:|---:|---:|---:|---:|---:|---:|")
         for f in ocr_files:
             d = json.loads(f.read_text())
             rows = d["pages"]
@@ -48,7 +48,7 @@ def render_report(results_dir: Path) -> str:
             avg_f1 = sum(r["word_f1"] for r in rows) / n if n else 0.0
             avg_kf = sum(r["key_field_recall"] for r in rows) / n if n else 0.0
             lines.append(
-                f"| {f.stem} | {d['workers']} | {n} | {wall_s:.1f} | {pps:.2f} | "
+                f"| {f.stem} | {d.get('field_metric', 'legacy')} | {d['workers']} | {n} | {wall_s:.1f} | {pps:.2f} | "
                 f"${cost_per_1k:.2f} | {avg_cer:.3f} | {avg_f1:.3f} | {avg_kf * 100:.1f}% |"
             )
         lines.append("")
