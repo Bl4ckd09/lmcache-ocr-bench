@@ -1,21 +1,24 @@
 # lmcache-ocr-bench
 
-> Updated 27 December 2026. Track B was rerun with a scorer that requires each key field's label and value together. The first scorer accepted a value anywhere on the page. Both give 93.7% on the new transcriptions.
+> Updated 27 December 2026. Track A was rerun with a real LMCache arm. Track B was rerun with a scorer that requires each key field's label and value together. The first scorer accepted a value anywhere on the page. Both give 93.7% on the new transcriptions.
 
-Two enterprise FDE GPU serving benchmarks run on Modal L40S (`$1.99/hr`, $0.32 total GPU spend). Full methodology and takeaways live in [RESULTS.md](RESULTS.md).
+Two enterprise FDE GPU serving benchmarks run on Modal L40S (`$1.99/hr`, $0.62 total GPU spend). Full methodology and takeaways live in [RESULTS.md](RESULTS.md).
 
 ## Key Results
 
 ### Track A: Multi-Tenant Agent KV Offload (`Qwen/Qwen2.5-7B-Instruct`, vLLM 0.33.0)
-6 tenants x 11,060-token prefixes (`66,360` total tokens) vs a `58,144`-token GPU HBM KV cache:
+6 tenants with prompts of about 11,000 tokens (67,030 in total) and a GPU KV cache capped at 58,144 tokens:
 
-| Arm | Cold TTFT ms | Hot TTFT ms | Post-Eviction Return ms | Return Speedup | GPU $ |
-|---|---:|---:|---:|---:|---:|
-| `cold_no_prefix` | 908 | 903 | 917 | 1.0x | $0.063 |
-| `vllm_gpu_prefix` (GPU HBM only) | 922 | 70 | 785 | 1.2x | $0.012 |
-| `vllm_cpu_offload` (16 GB CPU RAM) | 931 | 72 | **87** | **10.5x** | $0.017 |
+| Arm | Cold TTFT ms | Hot TTFT ms | Post-Eviction Return ms | Return Speedup | Cached tokens on return | GPU $ |
+|---|---:|---:|---:|---:|---:|---:|
+| `cold_no_prefix` | 916 | 931 | 940 | 1.0x | 0 | $0.057 |
+| `vllm_gpu_prefix` (GPU only) | 904 | 61 | 775 | 1.2x | 2,336 | $0.055 |
+| `vllm_cpu_offload` (vLLM connector, 16 GB CPU RAM) | 904 | 63 | 94 | 10.0x | 11,216 | $0.063 |
+| `lmcache_cpu_offload` (LMCache 0.5.9, 16 GB CPU RAM) | 908 | 70 | 88 | 10.7x | 11,008 | $0.060 |
 
-*Note:* Used vLLM 0.33.0's native `OffloadingConnector` (`CPUOffloadingSpec`, 16 GB `/dev/shm` mmap) because `lmcache 0.5.9` removed `vllm_v1_adapter`.
+Both CPU offload options restored an evicted prefix in under 100 ms. The GPU-only cache took about 775 ms. LMCache returned in 88 ms on both evicted tenants, and vLLM's own connector in 89 and 94 ms. With one run and two return requests per arm, that gap is too small to rank them.
+
+LMCache 0.5.9 removed the `vllm_v1_adapter` module that vLLM 0.33.0's built-in LMCache connector imports. This arm loads LMCache's own multiprocess connector through `kv_connector_module_path`.
 
 ### Track B: Parallel Batch OCR Fan-out (`Qwen/Qwen2.5-VL-3B-Instruct`, 32 enterprise docs)
 
